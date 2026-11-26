@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "author": "Smart Blind Stick - Piranti Cerdas UMM",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 40, "left": 180, "attrs": {} },
+    { "type": "wokwi-hc-sr04", "id": "ultrasonic_front", "top": -80, "left": 40, "attrs": { "distance": "120" } },
+    { "type": "wokwi-hc-sr04", "id": "ultrasonic_side", "top": -80, "left": 300, "attrs": { "distance": "210" } },
+    { "type": "wokwi-buzzer", "id": "bz1", "top": 120, "left": 360, "attrs": { "volume": "0.2" } },
+    { "type": "wokwi-led", "id": "led_haptic", "top": 210, "left": 370, "attrs": { "color": "cyan", "label": "Haptic Sim (GPIO18)" } },
+    { "type": "wokwi-led", "id": "led_status", "top": 270, "left": 370, "attrs": { "color": "green", "label": "Status LED (GPIO19)" } }
+  ],
+  "connections": [
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
+    [ "ultrasonic_front:VCC", "esp:VIN", "red", [ "v0" ] ],
+    [ "ultrasonic_front:GND", "esp:GND.1", "black", [ "v0" ] ],
+    [ "ultrasonic_front:TRIG", "esp:D5", "cyan", [ "v0" ] ],
+    [ "ultrasonic_front:ECHO", "esp:D4", "yellow", [ "v0" ] ],
+    [ "ultrasonic_side:VCC", "esp:VIN", "red", [ "v0" ] ],
+    [ "ultrasonic_side:GND", "esp:GND.1", "black", [ "v0" ] ],
+    [ "ultrasonic_side:TRIG", "esp:D15", "cyan", [ "v0" ] ],
+    [ "ultrasonic_side:ECHO", "esp:D16", "yellow", [ "v0" ] ],
+    [ "bz1:2", "esp:D17", "orange", [ "v0" ] ],
+    [ "bz1:1", "esp:GND.2", "black", [ "v0" ] ],
+    [ "led_haptic:A", "esp:D18", "blue", [ "v0" ] ],
+    [ "led_haptic:C", "esp:GND.2", "black", [ "v0" ] ],
+    [ "led_status:A", "esp:D19", "green", [ "v0" ] ],
+    [ "led_status:C", "esp:GND.2", "black", [ "v0" ] ]
+  ],
+  "dependencies": {}
+}

@@ -1,0 +1,406 @@
+/* ==========================================================================
+   SMART BLIND STICK — PAGE-SPECIFIC & INTERACTIVE SIMULATOR STYLES
+   ========================================================================== */
+
+/* 1. Overall Hazard Hero Banner (Dashboard & Simulator) */
+.hazard-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel-secondary);
+  border: 2px solid var(--border-strong);
+  transition: all var(--transition-normal);
+  flex-wrap: wrap;
+}
+
+.hazard-hero.state-safe {
+  border-color: var(--status-safe);
+  background: linear-gradient(90deg, rgba(34, 197, 94, 0.12) 0%, var(--bg-panel) 100%);
+}
+
+.hazard-hero.state-warning {
+  border-color: var(--status-warning);
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.14) 0%, var(--bg-panel) 100%);
+}
+
+.hazard-hero.state-danger {
+  border-color: var(--status-danger);
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.18) 0%, var(--bg-panel) 100%);
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.2);
+}
+
+.hazard-hero.state-degraded {
+  border-color: var(--status-degraded);
+  background: linear-gradient(90deg, rgba(249, 115, 22, 0.16) 0%, var(--bg-panel) 100%);
+}
+
+.hazard-hero.state-error {
+  border-color: var(--status-error);
+  background: linear-gradient(90deg, rgba(244, 63, 94, 0.18) 0%, var(--bg-panel) 100%);
+}
+
+.hazard-hero.state-offline,
+.hazard-hero.state-stale {
+  border-color: var(--status-offline);
+  background: linear-gradient(90deg, rgba(100, 116, 139, 0.15) 0%, var(--bg-panel) 100%);
+}
+
+.hazard-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hazard-icon-box {
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.hazard-title-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.hazard-overline {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.hazard-main-status {
+  font-size: 1.55rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+.hazard-reason-text {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* 2. Interactive Hardware Simulator Canvas */
+.simulator-stage {
+  background: #070C17;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  position: relative;
+  overflow: hidden;
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sim-canvas-overlay-top {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 5;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sim-canvas-overlay-top > * {
+  pointer-events: auto;
+}
+
+.sim-svg-container {
+  width: 100%;
+  height: 460px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sim-svg {
+  width: 100%;
+  height: 100%;
+  max-height: 460px;
+  user-select: none;
+}
+
+/* SVG Animations for Buzzer & Haptic */
+@keyframes acousticWave {
+  0% { r: 10px; opacity: 0.9; stroke-width: 3px; }
+  100% { r: 38px; opacity: 0; stroke-width: 1px; }
+}
+
+.buzzer-wave-slow {
+  animation: acousticWave 1.1s infinite ease-out;
+}
+
+.buzzer-wave-fast {
+  animation: acousticWave 0.42s infinite ease-out;
+}
+
+.buzzer-wave-error {
+  animation: acousticWave 0.65s infinite steps(2, end);
+}
+
+@keyframes hapticVibrateSlow {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-2px, 1px); }
+  50% { transform: translate(2px, -1px); }
+  75% { transform: translate(-1px, -1px); }
+}
+
+@keyframes hapticVibrateFast {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-3.5px, 2px); }
+  40% { transform: translate(3.5px, -2px); }
+  60% { transform: translate(-3px, -2px); }
+  80% { transform: translate(3px, 2px); }
+}
+
+.haptic-anim-slow {
+  animation: hapticVibrateSlow 0.35s infinite;
+}
+
+.haptic-anim-fast {
+  animation: hapticVibrateFast 0.12s infinite;
+}
+
+/* Obstacle handle styling in SVG */
+.sim-obstacle-group {
+  cursor: pointer;
+  transition: transform 140ms ease-out;
+}
+
+/* 3. Audio & Haptic Feedback Visualizers */
+.feedback-indicator-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1rem;
+  background: var(--bg-panel-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.feedback-ring-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--bg-input);
+  border: 2px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.feedback-ring-box.active-warning {
+  border-color: var(--status-warning);
+  color: var(--status-warning);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+}
+
+.feedback-ring-box.active-danger {
+  border-color: var(--status-danger);
+  color: var(--status-danger);
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.5);
+}
+
+.feedback-ring-box.active-error {
+  border-color: var(--status-error);
+  color: var(--status-error);
+}
+
+/* 4. Fault Injection Control Grid */
+.fault-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.85rem;
+}
+
+.fault-card {
+  background: var(--bg-panel-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  transition: all var(--transition-fast);
+}
+
+.fault-card.fault-active {
+  border-color: var(--status-danger);
+  background: rgba(239, 68, 68, 0.1);
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.15);
+}
+
+.fault-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.fault-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.fault-desc {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+
+/* 5. Test Scenarios Cards (15 Scenarios) */
+.scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 0.85rem;
+}
+
+.scenario-card {
+  background: var(--bg-panel-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.65rem;
+  transition: all var(--transition-fast);
+}
+
+.scenario-card.active-scenario {
+  border-color: var(--accent-cyan);
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.scenario-meta {
+  font-size: 0.74rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  background: var(--bg-input);
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+
+/* 6. Telemetry Chart Container */
+.chart-box {
+  width: 100%;
+  height: 250px;
+  background: #070C17;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+  position: relative;
+}
+
+.chart-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 7. Architecture Visual Diagrams */
+.diagram-box {
+  background: #080E1A;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  overflow-x: auto;
+}
+
+.flow-pipeline {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.flow-step {
+  background: var(--bg-panel-secondary);
+  border: 1px solid var(--accent-cyan-border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1rem;
+  min-width: 150px;
+  flex: 1;
+}
+
+.flow-step-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  font-family: var(--font-mono);
+}
+
+.flow-step-desc {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 0.2rem;
+}
+
+.flow-arrow {
+  color: var(--accent-cyan);
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+/* 8. Firmware Code Viewer */
+.code-tabs {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.code-tab-btn {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel-secondary);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.code-tab-btn.active {
+  background: var(--accent-cyan-dim);
+  color: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  font-weight: 600;
+}
+
+.code-viewer-pre {
+  background: #060A12;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 1.1rem;
+  overflow-x: auto;
+  max-height: 580px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: #E2E8F0;
+}

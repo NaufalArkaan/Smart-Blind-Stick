@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMART BLIND STICK — Intelligent Multi-Zone Obstacle Detection &amp; IoT Monitoring</title>
+  <meta name="description" content="Sistem Deteksi Hambatan Multi-Zona, Feedback Adaptif, Interactive Hardware Simulator, dan Monitoring IoT Berbasis ESP32 — Proyek Piranti Cerdas UMM." />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- ================================================================== -->
+    <!-- TOP GLOBAL TELEMETRY & MODE SWITCHER HEADER                        -->
+    <!-- ================================================================== -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2a10 10 0 0 1 10 10" />
+              <path d="M12 6a6 6 0 0 1 6 6" />
+              <circle cx="12" cy="12" r="2" />
+              <line x1="4" y1="20" x2="12" y2="12" />
+            </svg>
+          </div>
+          <div class="brand-titles">
+            <div class="brand-title">
+              SMART BLIND STICK
+              <span id="header-source-badge"></span>
+            </div>
+            <span class="brand-subtitle">Intelligent Multi-Zone Obstacle Detection, Assistive Feedback &amp; IoT Monitoring System (ESP32)</span>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <!-- Mode Switcher: SIMULATION vs LIVE DEVICE -->
+          <div class="mode-switcher" role="group" aria-label="Pilih Mode Sumber Data">
+            <button type="button" id="btn-mode-sim" class="mode-btn active-sim">
+              <span>⚙</span> SIMULATION MODE
+            </button>
+            <button type="button" id="btn-mode-live" class="mode-btn">
+              <span>📡</span> LIVE DEVICE MODE
+            </button>
+          </div>
+
+          <div class="header-status-pill">
+            <span class="label">Hazard:</span>
+            <span id="header-hazard-badge"></span>
+          </div>
+
+          <div class="header-status-pill">
+            <span class="label">Device:</span>
+            <span id="header-device-badge"></span>
+          </div>
+
+          <div class="header-status-pill">
+            <span class="label">Uptime:</span>
+            <span id="header-uptime" class="font-mono font-bold text-cyan">00:00:00</span>
+          </div>
+
+          <button type="button" id="btn-header-audio" class="btn btn-sm">
+            🔇 Audio: Muted
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================================================================== -->
+    <!-- MAIN NAVIGATION BAR (8 VIEWS FROM DOKUMEN SPESIFIKASI §6)          -->
+    <!-- ================================================================== -->
+    <nav class="app-nav" aria-label="Navigasi Utama Smart Blind Stick">
+      <div class="nav-inner">
+        <button type="button" class="nav-tab active" data-tab="dashboard">
+          <span>📊</span> 1. Dashboard
+        </button>
+        <button type="button" class="nav-tab" data-tab="simulator">
+          <span>🎛</span> 2. Simulator Interaktif
+        </button>
+        <button type="button" class="nav-tab" data-tab="monitoring">
+          <span>📡</span> 3. Monitoring Perangkat
+        </button>
+        <button type="button" class="nav-tab" data-tab="diagnostics">
+          <span>🩺</span> 4. Diagnostik &amp; Fault Injection
+        </button>
+        <button type="button" class="nav-tab" data-tab="history">
+          <span>📜</span> 5. Riwayat &amp; Telemetry <span id="nav-event-count" class="nav-badge">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="architecture">
+          <span>🏗</span> 6. Arsitektur Sistem
+        </button>
+        <button type="button" class="nav-tab" data-tab="firmware">
+          <span>💻</span> 7. Firmware ESP32
+        </button>
+        <button type="button" class="nav-tab" data-tab="documentation">
+          <span>📖</span> 8. Dokumentasi &amp; HCD
+        </button>
+      </div>
+    </nav>
+
+    <!-- Data Source Transparency Banner -->
+    <div class="mode-context-banner">
+      <div class="mode-context-inner">
+        <div id="mode-context-text" class="text-secondary"></div>
+        <div class="flex items-center gap-2">
+          <span class="text-muted" style="font-size:0.75rem;">Device ID: <code class="text-cyan">blindstick-esp32-01</code></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- MAIN VIEW CONTAINER                                                -->
+    <!-- ================================================================== -->
+    <main class="app-main">
+
+      <!-- ================================================================ -->
+      <!-- VIEW 1: DASHBOARD (#dashboard)                                   -->
+      <!-- ================================================================ -->
+      <section id="view-dashboard" class="view-section active" aria-labelledby="title-dashboard">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h1 id="title-dashboard">Dashboard Ringkasan Sistem</h1>
+            <p>Pemantauan terpadu status bahaya multi-zona, jarak sensor ultrasonik Front &amp; Side, feedback lokal, serta kesehatan perangkat ESP32.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" class="btn btn-primary js-goto-tab" data-tab="simulator">
+              🎛 Buka Simulator Interaktif
+            </button>
+            <button type="button" class="btn js-goto-tab" data-tab="diagnostics">
+              ⚡ Uji Fault Injection
+            </button>
+          </div>
+        </div>
+
+        <!-- Overall Hazard Status Banner -->
+        <div id="dash-hazard-hero" class="hazard-hero state-safe mb-4">
+          <div class="hazard-hero-left">
+            <div id="dash-hazard-icon" class="hazard-icon-box">✓</div>
+            <div class="hazard-title-meta">
+              <span class="hazard-overline">OVERALL SYSTEM HAZARD &amp; SAFETY STATE</span>
+              <div id="dash-hazard-status" class="hazard-main-status">SAFE</div>
+              <div id="dash-hazard-reason" class="hazard-reason-text">Jalur depan dan samping berada pada jarak aman (&gt; 150 cm).</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <div class="flex-col items-center gap-1">
+              <span class="text-muted" style="font-size:0.7rem; text-transform:uppercase;">Data Source</span>
+              <div id="dash-source-badge"></div>
+            </div>
+            <div class="flex-col items-center gap-1">
+              <span class="text-muted" style="font-size:0.7rem; text-transform:uppercase;">Device Status</span>
+              <div id="dash-online-badge"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Core Metric Cards -->
+        <div class="grid-12 mb-4">
+          <!-- Front Sensor Card -->
+          <div class="card col-span-3">
+            <div class="card-header">
+              <span class="card-title">🎯 Sensor Depan (Front HC-SR04)</span>
+              <span class="font-mono text-cyan" style="font-size:0.74rem;">GPIO 5 / 4</span>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">
+                <span>Jarak Hambatan Depan</span>
+                <span id="dash-front-status"></span>
+              </div>
+              <div>
+                <span id="dash-front-cm" class="metric-value">220</span>
+                <span class="metric-unit">cm</span>
+              </div>
+              <div class="distance-bar-track">
+                <div id="dash-front-bar" class="distance-bar-fill" style="width:55%; background:var(--status-safe);"></div>
+              </div>
+              <div class="metric-sub">
+                <span>Health Status:</span>
+                <span id="dash-front-health"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Side Sensor Card -->
+          <div class="card col-span-3">
+            <div class="card-header">
+              <span class="card-title">📐 Sensor Samping (Side HC-SR04)</span>
+              <span class="font-mono text-cyan" style="font-size:0.74rem;">GPIO 15 / 16</span>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">
+                <span>Jarak Hambatan Samping</span>
+                <span id="dash-side-status"></span>
+              </div>
+              <div>
+                <span id="dash-side-cm" class="metric-value">240</span>
+                <span class="metric-unit">cm</span>
+              </div>
+              <div class="distance-bar-track">
+                <div id="dash-side-bar" class="distance-bar-fill" style="width:60%; background:var(--status-safe);"></div>
+              </div>
+              <div class="metric-sub">
+                <span>Health Status:</span>
+                <span id="dash-side-health"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Local Assistive Feedback Card -->
+          <div class="card col-span-3">
+            <div class="card-header">
+              <span class="card-title">🔔 Feedback Lokal (Edge)</span>
+              <span class="font-mono text-cyan" style="font-size:0.74rem;">GPIO 17 / 18</span>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-key">Buzzer Status (GPIO 17)</span>
+                <span id="dash-buzzer-status"></span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Buzzer Pattern</span>
+                <span id="dash-buzzer-pattern" class="kv-val">OFF</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Buzzer Health</span>
+                <span id="dash-buzzer-health"></span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Haptic Motor (GPIO 18)</span>
+                <span id="dash-haptic-status"></span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Haptic Pattern / Health</span>
+                <span class="flex items-center gap-2">
+                  <span id="dash-haptic-pattern" class="font-mono" style="font-size:0.75rem;">OFF</span>
+                  <span id="dash-haptic-health"></span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Connectivity & Telemetry Health Card -->
+          <div class="card col-span-3">
+            <div class="card-header">
+              <span class="card-title">🌐 Konektivitas &amp; Perangkat</span>
+              <span class="font-mono text-cyan" style="font-size:0.74rem;">IoT Layer</span>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-key">Wi-Fi Status</span>
+                <span id="dash-wifi-status"></span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Backend / Supabase</span>
+                <span id="dash-backend-status"></span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Telemetry Freshness</span>
+                <span id="dash-freshness-status"></span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Last Telemetry</span>
+                <span id="dash-last-telemetry" class="kv-val">Baru saja</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Uptime / Battery</span>
+                <span class="flex items-center gap-2">
+                  <span id="dash-uptime" class="kv-val">00:00:00</span>
+                  <span id="dash-battery-status"></span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Middle Row: Telemetry Trend & Quick Overview -->
+        <div class="grid-12 mb-4">
+          <div class="card col-span-7">
+            <div class="card-header">
+              <div>
+                <div class="card-title">📈 Grafik Tren Jarak Sensor (Front vs Side)</div>
+                <div class="card-subtitle">Garis Cyan = Front Sensor (cm) | Garis Hijau = Side Sensor (cm) | Putus-putus = Ambang WARNING (150 cm) &amp; DANGER (50 cm)</div>
+              </div>
+              <button type="button" class="btn btn-sm js-goto-tab" data-tab="history">Lihat Detail Riwayat</button>
+            </div>
+            <div id="dash-mini-chart-container" class="chart-box"></div>
+          </div>
+
+          <div class="card col-span-5">
+            <div class="card-header">
+              <div class="card-title">🛡 Prinsip Keselamatan Lokal (Edge Processing)</div>
+              <span class="status-badge badge-safe"><span class="status-dot"></span>LOCAL SAFETY FIRST</span>
+            </div>
+            <div class="flex-col gap-3">
+              <div class="callout callout-safe">
+                <div>
+                  <strong class="text-primary">Deteksi Lokal Mandiri pada ESP32</strong>
+                  <p class="mt-2">Seluruh pembacaan HC-SR04, validasi timeout, klasifikasi hazard, serta pengendalian Buzzer &amp; Motor Vibrasi diproses secara lokal pada ESP32. Jika koneksi Wi-Fi atau internet terputus, tongkat tetap memberikan peringatan bahaya tanpa hambatan.</p>
+                </div>
+              </div>
+              <div class="callout callout-warning">
+                <div>
+                  <strong class="text-primary">Penanganan Sensor Gagal (Anti-False-Safe)</strong>
+                  <p class="mt-2">Apabila sensor mengalami <em>timeout</em> (<code>pulseIn == 0</code>) atau kabel terlepas, sistem menandai jarak sebagai <code>NULL / INVALID</code> dan masuk ke <strong>DEGRADED MODE</strong> — tidak pernah menganggap 0 cm sebagai kondisi <code>SAFE</code>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Events Table on Dashboard -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🕒 Ringkasan Kejadian Terkini (Recent System Events)</div>
+              <div class="card-subtitle">Mencatat perubahan status bahaya, sensor error, aktivasi fault injection, dan pemulihan sistem secara otomatis.</div>
+            </div>
+            <button type="button" class="btn btn-sm js-goto-tab" data-tab="history">Buka Log Lengkap</button>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Source Mode</th>
+                  <th>Kategori</th>
+                  <th>Severity</th>
+                  <th>Deskripsi Kejadian</th>
+                </tr>
+              </thead>
+              <tbody id="dash-recent-events-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 2: INTERACTIVE HARDWARE SIMULATOR (#simulator)              -->
+      <!-- ================================================================ -->
+      <section id="view-simulator" class="view-section" aria-labelledby="title-simulator">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h1 id="title-simulator">Interactive Smart Blind Stick Hardware Simulator</h1>
+            <p>Uji deteksi multi-zona (Front &amp; Side), perubahan jarak objek, respons audio Web Audio API, simulasi vibrasi haptic, serta 15 skenario pengujian.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" id="btn-sim-start" class="btn btn-sm btn-success">▶ Start Simulation</button>
+            <button type="button" id="btn-sim-stop" class="btn btn-sm btn-warning">⏸ Stop Simulation</button>
+            <button type="button" id="btn-sim-autowalk" class="btn btn-sm">🚶 Dynamic Auto-Walk</button>
+            <button type="button" id="btn-sim-reset" class="btn btn-sm btn-danger">↺ Reset Simulation</button>
+          </div>
+        </div>
+
+        <!-- Simulator Hazard Hero -->
+        <div id="sim-hazard-hero" class="hazard-hero state-safe mb-4">
+          <div class="hazard-hero-left">
+            <div id="sim-hazard-icon" class="hazard-icon-box">✓</div>
+            <div class="hazard-title-meta">
+              <span class="hazard-overline">SIMULATOR REAL-TIME HAZARD ENGINE</span>
+              <div id="sim-hazard-status" class="hazard-main-status">SAFE</div>
+              <div id="sim-hazard-reason" class="hazard-reason-text">Area depan dan samping aman.</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" class="btn btn-sm btn-warning js-trigger-restart">⚡ Simulasikan Restart ESP32</button>
+            <button type="button" class="btn btn-sm btn-success js-clear-all-faults">✓ Clear All Faults</button>
+          </div>
+        </div>
+
+        <!-- Main Simulator Stage & Sensor Controls -->
+        <div class="grid-12 mb-4">
+          <!-- Left: SVG Visual Hardware Canvas -->
+          <div class="card col-span-7">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🦯 Visualisasi Perangkat Keras &amp; Zona Deteksi Ultrasonik</div>
+                <div class="card-subtitle">Menampilkan posisi obstacle, kerucut ultrasonik Front &amp; Side, ESP32 30P DOIT, Voltage Divider Echo 5V→3.3V, Buzzer, dan Haptic Motor.</div>
+              </div>
+              <span class="status-badge badge-simulated"><span class="status-dot"></span>INTERACTIVE SVG</span>
+            </div>
+            <div class="simulator-stage">
+              <div id="sim-svg-stage" class="sim-svg-container"></div>
+            </div>
+          </div>
+
+          <!-- Right: Sensor Distance Sliders, Presets & Feedback Controls -->
+          <div class="col-span-5 flex-col gap-4">
+            <!-- Front Sensor Control Card -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🎯 Kontrol Jarak Sensor Depan (Front HC-SR04)</div>
+                <span id="sim-front-badge"></span>
+              </div>
+              <div class="flex items-center justify-between mb-2">
+                <label for="front-distance-slider" class="text-secondary" style="font-size:0.82rem;">Jarak Objek Depan (2 – 400 cm):</label>
+                <div class="flex items-center gap-2">
+                  <input type="number" id="front-distance-input" class="input-field input-mono" min="-50" max="600" value="220" style="width:84px;" aria-label="Input Angka Jarak Depan cm" />
+                  <span id="sim-front-readout" class="font-mono font-bold text-cyan" style="font-size:0.9rem;">220 cm</span>
+                </div>
+              </div>
+              <input type="range" id="front-distance-slider" class="range-slider mb-3" min="2" max="400" value="220" />
+              <div>
+                <span class="text-muted" style="font-size:0.74rem; display:block; margin-bottom:0.35rem;">Preset Jarak Cepat (Spesifikasi §8):</span>
+                <div id="front-presets" class="preset-group"></div>
+              </div>
+            </div>
+
+            <!-- Side Sensor Control Card -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">📐 Kontrol Jarak Sensor Samping (Side HC-SR04)</div>
+                <span id="sim-side-badge"></span>
+              </div>
+              <div class="flex items-center justify-between mb-2">
+                <label for="side-distance-slider" class="text-secondary" style="font-size:0.82rem;">Jarak Objek Samping (2 – 400 cm):</label>
+                <div class="flex items-center gap-2">
+                  <input type="number" id="side-distance-input" class="input-field input-mono" min="-50" max="600" value="240" style="width:84px;" aria-label="Input Angka Jarak Samping cm" />
+                  <span id="sim-side-readout" class="font-mono font-bold text-cyan" style="font-size:0.9rem;">240 cm</span>
+                </div>
+              </div>
+              <input type="range" id="side-distance-slider" class="range-slider mb-3" min="2" max="400" value="240" />
+              <div>
+                <span class="text-muted" style="font-size:0.74rem; display:block; margin-bottom:0.35rem;">Preset Jarak Cepat (Spesifikasi §8):</span>
+                <div id="side-presets" class="preset-group"></div>
+              </div>
+            </div>
+
+            <!-- Audio & Haptic Feedback Panel -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🔊 Simulasi Audio Buzzer &amp; 📳 Haptic Feedback</div>
+                <span id="sim-audio-browser-badge"></span>
+              </div>
+
+              <div class="grid-12" style="gap:0.75rem;">
+                <!-- Audio Controls -->
+                <div class="card-secondary col-span-6">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="font-semibold" style="font-size:0.82rem;">Buzzer (GPIO 17)</span>
+                    <span id="sim-buzzer-hw-badge"></span>
+                  </div>
+                  <div class="text-muted mb-2" style="font-size:0.75rem;">
+                    Pola Aktif: <code id="sim-buzzer-pattern-label" class="text-cyan">OFF</code>
+                  </div>
+                  <div class="flex items-center gap-2 flex-wrap mb-2">
+                    <button type="button" id="btn-toggle-audio" class="btn btn-sm btn-primary">🔊 Enable Audio</button>
+                    <button type="button" id="btn-test-audio" class="btn btn-sm">♪ Test Tone</button>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <label for="audio-volume-slider" class="text-muted" style="font-size:0.74rem;">Vol:</label>
+                    <input type="range" id="audio-volume-slider" min="0" max="100" value="25" style="width:100%;" />
+                  </div>
+                </div>
+
+                <!-- Haptic Controls -->
+                <div class="card-secondary col-span-6">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="font-semibold" style="font-size:0.82rem;">Haptic (GPIO 18)</span>
+                    <span id="sim-haptic-hw-badge"></span>
+                  </div>
+                  <div class="text-muted mb-2" style="font-size:0.75rem;">
+                    Pola Aktif: <code id="sim-haptic-pattern-label" class="text-cyan">OFF</code>
+                  </div>
+                  <button type="button" id="btn-toggle-haptic" class="btn btn-sm w-full">📴 Disable Haptic Sim</button>
+                </div>
+              </div>
+
+              <!-- Required Haptic Disclaimer (Spec §11) -->
+              <div class="callout mt-3" style="padding:0.6rem 0.85rem; font-size:0.76rem;">
+                <span>ℹ️</span>
+                <span><em>"Vibrasi pada website merupakan simulasi. Feedback haptic nyata memerlukan motor vibrasi yang terhubung ke ESP32."</em></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Configurable Hazard Thresholds Bar -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <div>
+              <div class="card-title">⚙ Konfigurasi Ambang Batas Klasifikasi Bahaya (Central Threshold Configuration)</div>
+              <div class="card-subtitle">Nilai default prototype sesuai Spesifikasi §9: SAFE &gt; 150 cm | WARNING: 51–150 cm | DANGER: 1–50 cm.</div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <label for="input-thresh-warning" class="text-muted" style="font-size:0.78rem;">Batas Atas WARNING (cm):</label>
+              <input type="number" id="input-thresh-warning" class="input-field input-mono" value="150" min="30" max="350" style="width:80px;" />
+              <label for="input-thresh-danger" class="text-muted" style="font-size:0.78rem;">Batas Atas DANGER (cm):</label>
+              <input type="number" id="input-thresh-danger" class="input-field input-mono" value="50" min="5" max="200" style="width:80px;" />
+              <button type="button" id="btn-apply-thresholds" class="btn btn-sm btn-primary">Terapkan Threshold</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 15 Interactive Test Scenarios Selector (Spec §25) -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🧪 15 Skenario Pengujian Otomatis &amp; Verifikasi State (Spesifikasi §25 &amp; Proposal §4.4)</div>
+              <div class="card-subtitle">Status PASS/FAIL dihitung secara dinamis berdasarkan state engine simulasi terhadap kriteria ekspektasi (bukan dekorasi hardcoded).</div>
+            </div>
+            <button type="button" id="btn-run-all-scenarios" class="btn btn-primary">
+              ▶ Jalankan &amp; Verifikasi Semua 15 Skenario
+            </button>
+          </div>
+          <div id="automated-test-summary" class="hidden"></div>
+          <div id="test-scenarios-grid" class="scenario-grid"></div>
+        </div>
+
+        <!-- Quick Fault Injection in Simulator -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">⚡ Fault Injection Cepat pada Simulator</div>
+              <div class="card-subtitle">Aktifkan gangguan komponen untuk mengamati perubahan status DEGRADED / SENSOR ERROR dan mekanisme fallback secara langsung.</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-success js-clear-all-faults">✓ Reset Semua Fault</button>
+          </div>
+          <div id="sim-fault-grid" class="fault-grid"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 3: MONITORING PERANGKAT LIVE (#monitoring)                  -->
+      <!-- ================================================================ -->
+      <section id="view-monitoring" class="view-section" aria-labelledby="title-monitoring">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h1 id="title-monitoring">Monitoring Perangkat IoT (Live Device &amp; Telemetry Inspector)</h1>
+            <p>Pemisahan tegas antara SIMULATION MODE dan LIVE DEVICE MODE. Data simulasi tidak pernah ditampilkan seolah-olah berasal dari ESP32 fisik.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-muted" style="font-size:0.8rem;">Mode Monitoring Aktif:</span>
+            <span id="mon-active-mode-badge"></span>
+          </div>
+        </div>
+
+        <div class="grid-12 mb-4">
+          <!-- Live ESP32 Telemetry Status Card -->
+          <div class="card col-span-7">
+            <div class="card-header">
+              <div>
+                <div class="card-title">📡 Status Telemetry Perangkat ESP32 Nyata (ESP32 LIVE)</div>
+                <div class="card-subtitle">Menampilkan paket terakhir yang diterima dari tabel <code>public.device_telemetry</code> pada Supabase.</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="mon-live-state-badge"></span>
+                <span id="mon-live-freshness-badge"></span>
+              </div>
+            </div>
+
+            <div class="callout mb-3">
+              <div>
+                <strong class="text-primary">Status Hazard Live: <span id="mon-live-hazard-badge"></span></strong>
+                <p id="mon-live-hazard-reason" class="mt-2"></p>
+              </div>
+            </div>
+
+            <div class="grid-12 mb-3">
+              <div class="metric-box col-span-6">
+                <div class="metric-label">
+                  <span>Live Front Sensor (GPIO 5/4)</span>
+                  <span id="mon-live-front-status"></span>
+                </div>
+                <div id="mon-live-front-cm" class="metric-value" style="font-size:1.45rem;">N/A (WAITING)</div>
+              </div>
+              <div class="metric-box col-span-6">
+                <div class="metric-label">
+                  <span>Live Side Sensor (GPIO 15/16)</span>
+                  <span id="mon-live-side-status"></span>
+                </div>
+                <div id="mon-live-side-cm" class="metric-value" style="font-size:1.45rem;">N/A (WAITING)</div>
+              </div>
+            </div>
+
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-key">Device Identifier</span>
+                <span id="mon-live-device-id" class="kv-val">blindstick-esp32-01</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Last Seen / Telemetry Timestamp</span>
+                <span id="mon-live-last-seen" class="kv-val">Belum ada paket diterima</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Device Uptime</span>
+                <span id="mon-live-uptime" class="kv-val">00:00:00</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Battery Voltage &amp; Percentage (Spec §13)</span>
+                <span id="mon-live-battery"></span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Firmware Version</span>
+                <span class="kv-val">1.0.0 (ESP32 Arduino Core)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Supabase Cloud Backend Configuration Card -->
+          <div class="card col-span-5">
+            <div class="card-header">
+              <div>
+                <div class="card-title">☁ Konfigurasi Koneksi Supabase (REST API)</div>
+                <div class="card-subtitle">Kredensial disimpan secara lokal di <code>localStorage</code> browser Anda (tidak ada secret yang di-hardcode di kode sumber).</div>
+              </div>
+            </div>
+
+            <div class="flex-col gap-3">
+              <div>
+                <label for="input-supabase-url" class="text-secondary" style="font-size:0.8rem; display:block; margin-bottom:0.25rem;">Supabase Project URL:</label>
+                <input type="url" id="input-supabase-url" class="input-field w-full input-mono" placeholder="https://xyzcompany.supabase.co" />
+              </div>
+              <div>
+                <label for="input-supabase-key" class="text-secondary" style="font-size:0.8rem; display:block; margin-bottom:0.25rem;">Supabase Public Anon Key (Jangan gunakan service_role!):</label>
+                <input type="password" id="input-supabase-key" class="input-field w-full input-mono" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." />
+              </div>
+              <div>
+                <label for="input-live-device-id" class="text-secondary" style="font-size:0.8rem; display:block; margin-bottom:0.25rem;">Target Device Identifier:</label>
+                <input type="text" id="input-live-device-id" class="input-field w-full input-mono" value="blindstick-esp32-01" />
+              </div>
+
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" id="btn-save-supabase" class="btn btn-primary">💾 Simpan Konfigurasi</button>
+                <button type="button" id="btn-poll-supabase" class="btn">🔄 Ambil Telemetry Sekarang</button>
+              </div>
+              <div id="supabase-config-msg" style="font-size:0.78rem;"></div>
+
+              <div class="callout callout-warning" style="font-size:0.76rem;">
+                <div>
+                  <strong>Catatan Keamanan (Spesifikasi §17):</strong>
+                  <p class="mt-2">Hanya gunakan kunci publik <code>anon</code> dengan Row Level Security (RLS) yang membatasi <code>SELECT</code> untuk dashboard dan <code>INSERT</code> untuk <code>blindstick-esp32-01</code>. Jangan pernah menaruh <code>service_role</code> key di frontend atau firmware ESP32.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live JSON Telemetry Payload Inspector -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📦 JSON Telemetry Payload Inspector</div>
+              <div class="card-subtitle">Mendukung skema tabel flat Supabase (Spesifikasi §15–16) maupun skema objek bersarang (Nested IoT Schema).</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-schema-flat" class="btn btn-sm btn-primary">Supabase Flat Schema</button>
+              <button type="button" id="btn-schema-nested" class="btn btn-sm">Structured Nested Schema</button>
+            </div>
+          </div>
+          <pre id="telemetry-json-inspector" class="code-viewer-pre" style="max-height:320px;"></pre>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 4: DIAGNOSTIK & FAULT INJECTION (#diagnostics)              -->
+      <!-- ================================================================ -->
+      <section id="view-diagnostics" class="view-section" aria-labelledby="title-diagnostics">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h1 id="title-diagnostics">Diagnostik Kesehatan Perangkat &amp; Fault Injection</h1>
+            <p>Evaluasi kesehatan setiap komponen hardware, simulasi kegagalan sensor/aktuator/jaringan, serta verifikasi mekanisme fallback dan recovery.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" class="btn btn-warning js-trigger-restart">🔄 Run ESP32 Restart &amp; Self-Test</button>
+            <button type="button" class="btn btn-success js-clear-all-faults">✓ Clear All Faults (Recover All)</button>
+          </div>
+        </div>
+
+        <!-- Component Health Matrix Table -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🩺 Matriks Kesehatan Komponen (Device Health Matrix)</div>
+              <div class="card-subtitle">Status komponen diperbarui secara real-time berdasarkan kondisi sensor, aktuator, konektivitas, dan fault yang aktif.</div>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Komponen Sistem</th>
+                  <th>GPIO / Interface</th>
+                  <th>Health State</th>
+                  <th>Operational Status</th>
+                  <th>Detail Diagnostik &amp; Fallback</th>
+                </tr>
+              </thead>
+              <tbody id="diag-health-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Complete Fault Injection Matrix -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">⚡ Panel Pengujian Fault Injection (12 Skenario Kegagalan)</div>
+              <div class="card-subtitle">Aktifkan satu atau beberapa fault untuk menguji ketahanan error handling Smart Blind Stick.</div>
+            </div>
+          </div>
+          <div id="diag-fault-grid" class="fault-grid"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 5: RIWAYAT EVENT & TELEMETRY (#history)                     -->
+      <!-- ================================================================ -->
+      <section id="view-history" class="view-section" aria-labelledby="title-history">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h1 id="title-history">Riwayat Kejadian (Event History) &amp; Visualisasi Telemetry</h1>
+            <p>Log lengkap setiap transisi bahaya, gangguan sensor, kegagalan koneksi, dan riwayat pengukuran jarak dari waktu ke waktu.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-export-events" class="btn btn-sm">⬇ Export Events JSON</button>
+            <button type="button" id="btn-clear-events" class="btn btn-sm btn-danger">🗑 Clear Simulated History</button>
+          </div>
+        </div>
+
+        <!-- Telemetry Multi-Series SVG Chart -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📈 Visualisasi Riwayat Telemetry Jarak (Front vs Side Ultrasonic)</div>
+              <div class="card-subtitle">Data dipisahkan secara ketat antara mode SIMULATED dan ESP32 LIVE. Titik merah di bagian atas menandakan sensor mengalami ERROR/TIMEOUT.</div>
+            </div>
+          </div>
+          <div id="telemetry-chart-container" class="chart-box mb-3"></div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Source Mode</th>
+                  <th>Front Distance</th>
+                  <th>Side Distance</th>
+                  <th>Overall Hazard</th>
+                  <th>Buzzer</th>
+                  <th>Haptic</th>
+                  <th>Uptime</th>
+                </tr>
+              </thead>
+              <tbody id="telemetry-history-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Filterable Event History Log -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📜 Event History Log</div>
+              <div id="history-event-count" class="card-subtitle">0 event tercatat</div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <select id="filter-event-category" class="select-field" aria-label="Filter Kategori Event">
+                <option value="ALL">Semua Kategori</option>
+                <option value="SYSTEM">SYSTEM</option>
+                <option value="HAZARD">HAZARD</option>
+                <option value="SENSOR">SENSOR</option>
+                <option value="FEEDBACK">FEEDBACK</option>
+                <option value="CONNECTIVITY">CONNECTIVITY</option>
+                <option value="FAULT">FAULT</option>
+                <option value="RECOVERY">RECOVERY</option>
+              </select>
+              <select id="filter-event-severity" class="select-field" aria-label="Filter Severity Event">
+                <option value="ALL">Semua Severity</option>
+                <option value="INFO">INFO</option>
+                <option value="WARNING">WARNING</option>
+                <option value="DANGER">DANGER</option>
+                <option value="CRITICAL">CRITICAL</option>
+                <option value="RECOVERY">RECOVERY</option>
+              </select>
+              <select id="filter-event-mode" class="select-field" aria-label="Filter Mode Event">
+                <option value="ALL">Semua Sumber</option>
+                <option value="SIMULATED">SIMULATED</option>
+                <option value="ESP32 LIVE">ESP32 LIVE</option>
+              </select>
+              <input type="search" id="filter-event-search" class="input-field" placeholder="Cari pesan event..." />
+            </div>
+          </div>
+          <div class="table-container" style="max-height:420px; overflow-y:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Source Mode</th>
+                  <th>Device ID</th>
+                  <th>Kategori</th>
+                  <th>Severity</th>
+                  <th>Pesan Kejadian</th>
+                </tr>
+              </thead>
+              <tbody id="full-events-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 6: ARSITEKTUR SISTEM — 7 VISUAL DIAGRAMS (#architecture)    -->
+      <!-- ================================================================ -->
+      <section id="view-architecture" class="view-section" aria-labelledby="title-architecture">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h1 id="title-architecture">Arsitektur Sistem, Diagram Hardware, &amp; Alur Data IoT</h1>
+            <p>Memuat 7 diagram teknis wajib sesuai Dokumen Spesifikasi Proyek §26 (Hardware, IoT, System Flow, Zona Sensor Front &amp; Side, Monitoring, dan Data Flow).</p>
+          </div>
+        </div>
+
+        <!-- Diagram 1 & 2: 4-Layer Architecture & IoT Communication Diagram -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <div class="card-title">1. Diagram Arsitektur 4-Layer &amp; Integrasi IoT (Spesifikasi §4 &amp; §15)</div>
+            <span class="status-badge badge-simulated">DIAGRAM 1 &amp; 2</span>
+          </div>
+          <div class="diagram-box">
+            <svg viewBox="0 0 920 230" width="100%" height="230" role="img" aria-label="Diagram Arsitektur 4 Layer Smart Blind Stick">
+              <!-- Layer 1 -->
+              <rect x="15" y="20" width="195" height="190" rx="8" fill="#111C2E" stroke="#38BDF8" stroke-width="2" />
+              <text x="112" y="45" text-anchor="middle" fill="#38BDF8" font-size="11" font-weight="bold" font-family="monospace">LAYER 1: HARDWARE</text>
+              <rect x="30" y="60" width="165" height="28" rx="4" fill="#17243A" />
+              <text x="112" y="78" text-anchor="middle" fill="#F8FAFC" font-size="10">Front HC-SR04 (GPIO 5/4)</text>
+              <rect x="30" y="96" width="165" height="28" rx="4" fill="#17243A" />
+              <text x="112" y="114" text-anchor="middle" fill="#F8FAFC" font-size="10">Side HC-SR04 (GPIO 15/16)</text>
+              <rect x="30" y="132" width="165" height="28" rx="4" fill="#17243A" />
+              <text x="112" y="150" text-anchor="middle" fill="#F8FAFC" font-size="10">Buzzer (17) &amp; Haptic (18)</text>
+              <rect x="30" y="168" width="165" height="28" rx="4" fill="rgba(34,197,94,0.15)" />
+              <text x="112" y="186" text-anchor="middle" fill="#86EFAC" font-size="9.5">Echo Voltage Divider 5V→3.3V</text>
+
+              <!-- Arrow 1->2 -->
+              <line x1="210" y1="115" x2="245" y2="115" stroke="#38BDF8" stroke-width="2" />
+              <polygon points="245,110 255,115 245,120" fill="#38BDF8" />
+
+              <!-- Layer 2 -->
+              <rect x="255" y="20" width="205" height="190" rx="8" fill="#111C2E" stroke="#22C55E" stroke-width="2" />
+              <text x="357" y="45" text-anchor="middle" fill="#22C55E" font-size="11" font-weight="bold" font-family="monospace">LAYER 2: EDGE ESP32</text>
+              <rect x="270" y="60" width="175" height="28" rx="4" fill="#17243A" />
+              <text x="357" y="78" text-anchor="middle" fill="#F8FAFC" font-size="10">Pulse Measurement &amp; Timeout</text>
+              <rect x="270" y="96" width="175" height="28" rx="4" fill="#17243A" />
+              <text x="357" y="114" text-anchor="middle" fill="#F8FAFC" font-size="10">Multi-Zone Hazard Classifier</text>
+              <rect x="270" y="132" width="175" height="28" rx="4" fill="#17243A" />
+              <text x="357" y="150" text-anchor="middle" fill="#F8FAFC" font-size="10">Non-Blocking Feedback Loop</text>
+              <rect x="270" y="168" width="175" height="28" rx="4" fill="rgba(34,197,94,0.15)" />
+              <text x="357" y="186" text-anchor="middle" fill="#86EFAC" font-size="9.5">100% Independent of Internet</text>
+
+              <!-- Arrow 2->3 -->
+              <line x1="460" y1="115" x2="495" y2="115" stroke="#38BDF8" stroke-width="2" />
+              <polygon points="495,110 505,115 495,120" fill="#38BDF8" />
+
+              <!-- Layer 3 -->
+              <rect x="505" y="20" width="185" height="190" rx="8" fill="#111C2E" stroke="#F59E0B" stroke-width="2" />
+              <text x="597" y="45" text-anchor="middle" fill="#F59E0B" font-size="11" font-weight="bold" font-family="monospace">LAYER 3: IOT &amp; CLOUD</text>
+              <rect x="520" y="60" width="155" height="32" rx="4" fill="#17243A" />
+              <text x="597" y="80" text-anchor="middle" fill="#F8FAFC" font-size="10">Wi-Fi HTTPS REST POST</text>
+              <rect x="520" y="102" width="155" height="32" rx="4" fill="#17243A" />
+              <text x="597" y="122" text-anchor="middle" fill="#F8FAFC" font-size="10">Supabase PostgreSQL</text>
+              <rect x="520" y="144" width="155" height="48" rx="4" fill="#17243A" />
+              <text x="597" y="164" text-anchor="middle" fill="#CBD5E1" font-size="9.5">devices, device_telemetry,</text>
+              <text x="597" y="180" text-anchor="middle" fill="#CBD5E1" font-size="9.5">device_events + RLS</text>
+
+              <!-- Arrow 3->4 -->
+              <line x1="690" y1="115" x2="725" y2="115" stroke="#38BDF8" stroke-width="2" />
+              <polygon points="725,110 735,115 725,120" fill="#38BDF8" />
+
+              <!-- Layer 4 -->
+              <rect x="735" y="20" width="170" height="190" rx="8" fill="#111C2E" stroke="#38BDF8" stroke-width="2" />
+              <text x="820" y="45" text-anchor="middle" fill="#38BDF8" font-size="11" font-weight="bold" font-family="monospace">LAYER 4: WEB APP</text>
+              <rect x="748" y="60" width="144" height="28" rx="4" fill="#17243A" />
+              <text x="820" y="78" text-anchor="middle" fill="#F8FAFC" font-size="10">Monitoring Dashboard</text>
+              <rect x="748" y="96" width="144" height="28" rx="4" fill="#17243A" />
+              <text x="820" y="114" text-anchor="middle" fill="#F8FAFC" font-size="10">Hardware Simulator</text>
+              <rect x="748" y="132" width="144" height="28" rx="4" fill="#17243A" />
+              <text x="820" y="150" text-anchor="middle" fill="#F8FAFC" font-size="10">Diagnostics &amp; Faults</text>
+              <rect x="748" y="168" width="144" height="28" rx="4" fill="#17243A" />
+              <text x="820" y="186" text-anchor="middle" fill="#F8FAFC" font-size="10">Freshness &amp; Event Log</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Diagram 3: Hardware Wiring, GPIO Table & Voltage Divider Safety Circuit -->
+        <div class="grid-12 mb-4">
+          <div class="card col-span-6">
+            <div class="card-header">
+              <div class="card-title">2. Diagram Hardware &amp; Rangkaian Proteksi Tegangan (Spesifikasi §21)</div>
+              <span class="status-badge badge-safe">HARDWARE SAFETY</span>
+            </div>
+            <div class="diagram-box mb-3">
+              <svg viewBox="0 0 460 220" width="100%" height="220" role="img" aria-label="Skema Voltage Divider Echo HC-SR04 dan Driver Transistor Motor">
+                <!-- Voltage Divider Box -->
+                <rect x="10" y="12" width="210" height="196" rx="8" fill="#111C2E" stroke="#38BDF8" stroke-width="1.5" />
+                <text x="115" y="34" text-anchor="middle" fill="#38BDF8" font-size="10.5" font-weight="bold" font-family="monospace">ECHO 5V → 3.3V DIVIDER</text>
+                <text x="25" y="65" fill="#F59E0B" font-size="10" font-family="monospace">HC-SR04 ECHO (5V)</text>
+                <line x1="115" y1="72" x2="115" y2="90" stroke="#F59E0B" stroke-width="2" />
+                <rect x="95" y="90" width="40" height="22" fill="#17243A" stroke="#F8FAFC" />
+                <text x="115" y="105" text-anchor="middle" fill="#F8FAFC" font-size="9.5" font-family="monospace">R1 1kΩ</text>
+                <line x1="115" y1="112" x2="115" y2="140" stroke="#22C55E" stroke-width="2" />
+                <line x1="115" y1="126" x2="185" y2="126" stroke="#22C55E" stroke-width="2" />
+                <text x="155" y="120" text-anchor="middle" fill="#86EFAC" font-size="9.5" font-family="monospace">GPIO 4/16 (3.33V)</text>
+                <rect x="95" y="140" width="40" height="22" fill="#17243A" stroke="#F8FAFC" />
+                <text x="115" y="155" text-anchor="middle" fill="#F8FAFC" font-size="9.5" font-family="monospace">R2 2kΩ</text>
+                <line x1="115" y1="162" x2="115" y2="185" stroke="#94A3B8" stroke-width="2" />
+                <text x="115" y="198" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-family="monospace">COMMON GND</text>
+
+                <!-- Transistor Motor Driver Box -->
+                <rect x="238" y="12" width="212" height="196" rx="8" fill="#111C2E" stroke="#22C55E" stroke-width="1.5" />
+                <text x="344" y="34" text-anchor="middle" fill="#22C55E" font-size="10.5" font-weight="bold" font-family="monospace">HAPTIC NPN DRIVER (GPIO 18)</text>
+                <text x="344" y="62" text-anchor="middle" fill="#F59E0B" font-size="9.5" font-family="monospace">+3.3V / +5V Power Rail</text>
+                <rect x="304" y="72" width="80" height="28" rx="5" fill="#17243A" stroke="#38BDF8" />
+                <text x="344" y="90" text-anchor="middle" fill="#F8FAFC" font-size="9.5" font-family="monospace">Motor + 1N4007</text>
+                <line x1="344" y1="100" x2="344" y2="126" stroke="#38BDF8" stroke-width="2" />
+                <circle cx="344" cy="140" r="16" fill="#17243A" stroke="#22C55E" stroke-width="1.5" />
+                <text x="344" y="144" text-anchor="middle" fill="#F8FAFC" font-size="9" font-family="monospace">2N2222</text>
+                <line x1="255" y1="140" x2="328" y2="140" stroke="#22C55E" stroke-width="2" />
+                <text x="290" y="133" text-anchor="middle" fill="#86EFAC" font-size="8.8" font-family="monospace">GPIO 18 (1kΩ)</text>
+                <line x1="344" y1="156" x2="344" y2="185" stroke="#94A3B8" stroke-width="2" />
+                <text x="344" y="198" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-family="monospace">COMMON GND</text>
+              </svg>
+            </div>
+            <div class="callout callout-warning" style="font-size:0.78rem;">
+              <span>⚠️</span>
+              <span><strong>Catatan Keamanan Hardware (Spesifikasi §21):</strong> <em>"HC-SR04 Echo umumnya menghasilkan sinyal 5V, sedangkan GPIO ESP32 menggunakan logic 3,3V. Gunakan voltage divider atau level shifter sebelum menghubungkan Echo ke ESP32."</em></span>
+            </div>
+          </div>
+
+          <div class="card col-span-6">
+            <div class="card-header">
+              <div class="card-title">3. Tabel Mapping GPIO ESP32 30P DOIT (Proposal §3.9)</div>
+              <span class="status-badge badge-simulated">PINOUT REFERENCE</span>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Komponen</th>
+                    <th>GPIO</th>
+                    <th>Arah</th>
+                    <th>Proteksi &amp; Catatan Elektris</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="font-semibold text-primary">Front HC-SR04 Trigger</td>
+                    <td class="font-mono text-cyan">GPIO 5</td>
+                    <td><code>OUTPUT</code></td>
+                    <td>Pulsa trigger 10 µs (3.3V logic)</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold text-primary">Front HC-SR04 Echo</td>
+                    <td class="font-mono text-cyan">GPIO 4</td>
+                    <td><code>INPUT</code></td>
+                    <td><strong>Wajib Voltage Divider (1kΩ / 2kΩ)</strong> 5V → 3.3V</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold text-primary">Side HC-SR04 Trigger</td>
+                    <td class="font-mono text-cyan">GPIO 15</td>
+                    <td><code>OUTPUT</code></td>
+                    <td>Pulsa trigger 10 µs (3.3V logic)</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold text-primary">Side HC-SR04 Echo</td>
+                    <td class="font-mono text-cyan">GPIO 16</td>
+                    <td><code>INPUT</code></td>
+                    <td><strong>Wajib Voltage Divider (1kΩ / 2kΩ)</strong> 5V → 3.3V</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold text-primary">Buzzer Audio</td>
+                    <td class="font-mono text-cyan">GPIO 17</td>
+                    <td><code>OUTPUT</code></td>
+                    <td>Digital / PWM tone pattern</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold text-primary">Vibration Motor (Haptic)</td>
+                    <td class="font-mono text-cyan">GPIO 18</td>
+                    <td><code>OUTPUT</code></td>
+                    <td><strong>Wajib Driver Transistor NPN / MOSFET</strong> + Dioda</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold text-primary">Status LED Indicator</td>
+                    <td class="font-mono text-cyan">GPIO 19</td>
+                    <td><code>OUTPUT</code></td>
+                    <td>Resistor pembatas arus seri 220Ω–330Ω</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diagram 4 & 5: System Flow & Offline Fallback + Multi-Zone Coverage -->
+        <div class="grid-12 mb-4">
+          <div class="card col-span-7">
+            <div class="card-header">
+              <div class="card-title">4. Diagram System Flow &amp; Non-Blocking Offline Fallback (Spesifikasi §23)</div>
+              <span class="status-badge badge-simulated">DIAGRAM 3 &amp; 7</span>
+            </div>
+            <div class="diagram-box">
+              <div class="flow-pipeline mb-3">
+                <div class="flow-step">
+                  <div class="flow-step-title">1. INIT &amp; SELF-TEST</div>
+                  <div class="flow-step-desc">Konfigurasi GPIO 4,5,15,16,17,18,19 &amp; verifikasi awal sensor</div>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">
+                  <div class="flow-step-title">2. READ FRONT &amp; SIDE</div>
+                  <div class="flow-step-desc">Trigger 10µs &amp; baca Echo dengan timeout 25.000µs</div>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">
+                  <div class="flow-step-title">3. VALIDATE DATA</div>
+                  <div class="flow-step-desc">Cek timeout (0), NaN, &lt;1cm, &gt;400cm, atau stuck reading</div>
+                </div>
+              </div>
+              <div class="flow-pipeline">
+                <div class="flow-step">
+                  <div class="flow-step-title">4. CLASSIFY HAZARD</div>
+                  <div class="flow-step-desc">Prioritas: SENSOR ERROR / DANGER / WARNING / DEGRADED / SAFE</div>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">
+                  <div class="flow-step-title">5. LOCAL FEEDBACK</div>
+                  <div class="flow-step-desc">Aktifkan pola Buzzer &amp; Haptic secara non-blocking</div>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">
+                  <div class="flow-step-title">6. IOT TELEMETRY</div>
+                  <div class="flow-step-desc">Kirim JSON via Wi-Fi jika online; jika gagal, lanjutkan loop lokal!</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Diagram 5 & 6: Multi-Zone Coverage & Freshness Monitoring Diagram -->
+          <div class="card col-span-5">
+            <div class="card-header">
+              <div class="card-title">5. Diagram Zona Deteksi &amp; State Monitoring (Spesifikasi §26)</div>
+              <span class="status-badge badge-simulated">DIAGRAM 4, 5 &amp; 6</span>
+            </div>
+            <div class="diagram-box">
+              <svg viewBox="0 0 400 185" width="100%" height="185" role="img" aria-label="Diagram Zona Deteksi Front dan Side serta Freshness State">
+                <!-- User & Stick top view -->
+                <circle cx="45" cy="90" r="16" fill="#17243A" stroke="#38BDF8" stroke-width="2" />
+                <text x="45" y="94" text-anchor="middle" fill="#F8FAFC" font-size="9" font-family="monospace">USER</text>
+                <line x1="61" y1="90" x2="120" y2="90" stroke="#CBD5E1" stroke-width="5" />
+                <!-- Front Zone Cone -->
+                <polygon points="120,90 250,35 250,145" fill="rgba(56,189,248,0.16)" stroke="#38BDF8" stroke-width="1.5" />
+                <text x="200" y="93" text-anchor="middle" fill="#38BDF8" font-size="9.5" font-weight="bold" font-family="monospace">FRONT ZONE (~15°)</text>
+                <!-- Side Zone Cone -->
+                <polygon points="105,95 65,178 165,178" fill="rgba(34,197,94,0.16)" stroke="#22C55E" stroke-width="1.5" />
+                <text x="115" y="168" text-anchor="middle" fill="#86EFAC" font-size="9" font-weight="bold" font-family="monospace">SIDE ZONE</text>
+                <!-- Blind Spot Label -->
+                <text x="195" y="170" fill="#F59E0B" font-size="8.5" font-family="monospace">⚠ Blind Spot Area (Di luar sudut kerucut)</text>
+
+                <!-- Freshness State Machine on Right -->
+                <rect x="268" y="15" width="122" height="42" rx="6" fill="rgba(34,197,94,0.15)" stroke="#22C55E" />
+                <text x="329" y="34" text-anchor="middle" fill="#86EFAC" font-size="9.5" font-weight="bold" font-family="monospace">ONLINE (FRESH)</text>
+                <text x="329" y="48" text-anchor="middle" fill="#CBD5E1" font-size="8" font-family="monospace">&lt; 15s since packet</text>
+
+                <rect x="268" y="72" width="122" height="42" rx="6" fill="rgba(168,85,247,0.15)" stroke="#A855F7" />
+                <text x="329" y="91" text-anchor="middle" fill="#D8B4FE" font-size="9.5" font-weight="bold" font-family="monospace">STALE DATA</text>
+                <text x="329" y="105" text-anchor="middle" fill="#CBD5E1" font-size="8" font-family="monospace">15s – 30s (Last Known)</text>
+
+                <rect x="268" y="129" width="122" height="42" rx="6" fill="rgba(100,116,139,0.2)" stroke="#64748B" />
+                <text x="329" y="148" text-anchor="middle" fill="#CBD5E1" font-size="9.5" font-weight="bold" font-family="monospace">DEVICE OFFLINE</text>
+                <text x="329" y="162" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="monospace">&gt; 30s no telemetry</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 7: FIRMWARE ESP32 & SQL SCHEMA VIEWER (#firmware)           -->
+      <!-- ================================================================ -->
+      <section id="view-firmware" class="view-section" aria-labelledby="title-firmware">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h1 id="title-firmware">Source Code Firmware ESP32 &amp; Database Schema</h1>
+            <p>Implementasi modular Arduino C++ untuk ESP32 30P DOIT dengan pendekatan non-blocking state machine, timeout protection, dan integrasi REST API Supabase.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-copy-firmware" class="btn btn-primary">📋 Copy Source Code</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div id="firmware-active-filename" class="card-title font-mono text-cyan">firmware/smart_blind_stick.ino</div>
+              <div class="card-subtitle">Seluruh file ini juga tersimpan langsung di direktori <code>firmware/</code> pada project workspace.</div>
+            </div>
+          </div>
+          <div id="firmware-file-tabs" class="code-tabs"></div>
+          <pre id="firmware-code-content" class="code-viewer-pre"></pre>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 8: DOKUMENTASI, HUMAN-CENTERED DESIGN & LIMITATIONS         -->
+      <!-- ================================================================ -->
+      <section id="view-documentation" class="view-section" aria-labelledby="title-documentation">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h1 id="title-documentation">Dokumentasi Teknis, Human-Centered Design, &amp; Keterbatasan</h1>
+            <p>Landasan perancangan berorientasi pengguna tunanetra/low vision (Spesifikasi §20) serta transparansi keterbatasan sensor dan keselamatan (Spesifikasi §24).</p>
+          </div>
+        </div>
+
+        <div class="grid-12 mb-4">
+          <!-- Human-Centered Design Panel (Spec §20) -->
+          <div class="card col-span-6">
+            <div class="card-header">
+              <div class="card-title">🤝 Desain Berorientasi pada Pengguna (Human-Centered Design — Spec §20)</div>
+              <span class="status-badge badge-safe">ASSISTIVE UX</span>
+            </div>
+            <div class="flex-col gap-3" style="font-size:0.84rem;">
+              <div class="card-secondary">
+                <strong class="text-cyan">1. Keberagaman Kondisi Penglihatan &amp; Kebutuhan</strong>
+                <p class="mt-2">Individu tunanetra total dan <em>low vision</em> memiliki kebiasaan orientasi mobilitas yang beragam. Sistem menyediakan kombinasi feedback audio (Buzzer) dan taktil/getaran (Haptic) agar dapat disesuaikan dengan preferensi pengguna.</p>
+              </div>
+              <div class="card-secondary">
+                <strong class="text-cyan">2. Menjaga Kesadaran Suara Lingkungan (Auditory Awareness)</strong>
+                <p class="mt-2">Suara lingkungan (kendaraan, langkah kaki, pantulan akustik ruangan) adalah sumber informasi navigasi vital. Oleh karena itu, buzzer <strong>diam sepenuhnya (OFF)</strong> pada kondisi aman (&gt; 150 cm) dan menggunakan beep pendek berinterval agar tidak menutupi suara sekitar atau memicu kelelahan alert (<em>alert fatigue</em>).</p>
+              </div>
+              <div class="card-secondary">
+                <strong class="text-cyan">3. Pola Feedback Intuitif &amp; Diagnostik Terpisah</strong>
+                <p class="mt-2">Pola peringatan dirancang konsisten: <strong>Interval Lambat</strong> untuk Waspada (51–150 cm), <strong>Interval Cepat</strong> untuk Bahaya (1–50 cm), serta <strong>Pola Nada Diagnostik Khusus</strong> ketika sensor mengalami gangguan agar pengguna segera menyadari penurunan cakupan deteksi.</p>
+              </div>
+              <div class="card-secondary">
+                <strong class="text-cyan">4. Pendamping Tongkat Putih Konvensional, Bukan Pengganti</strong>
+                <p class="mt-2">Smart Blind Stick dirancang sebagai pemberi informasi awal (<em>early warning</em>) sebelum kontak fisik terjadi, bukan untuk menggantikan keterampilan orientasi mobilitas atau kontak taktil ujung tongkat putih konvensional dengan permukaan jalan.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Honest System Limitations Panel (Spec §24) -->
+          <div class="card col-span-6">
+            <div class="card-header">
+              <div class="card-title">⚠️ Keterbatasan Sistem &amp; Catatan Keselamatan (Honest Limitations — Spec §24)</div>
+              <span class="status-badge badge-warning">SAFETY DISCLAIMER</span>
+            </div>
+            <div class="flex-col gap-3" style="font-size:0.84rem;">
+              <div class="callout callout-danger">
+                <div>
+                  <strong class="text-primary">Pernyataan Validasi &amp; Keselamatan</strong>
+                  <p class="mt-2">Prototype akademik ini <strong>belum tervalidasi secara klinis</strong> sebagai perangkat medis atau alat keselamatan bersertifikat. Jangan membuat klaim peningkatan keselamatan terukur tanpa pengujian lapangan terstruktur bersama ahli Orientasi &amp; Mobilitas (O&amp;M).</p>
+                </div>
+              </div>
+
+              <div class="card-secondary">
+                <strong class="text-warning">Keterbatasan Fisik Sensor Ultrasonik HC-SR04:</strong>
+                <ul style="margin-top:0.5rem; padding-left:1.2rem; color:var(--text-secondary); display:flex; flex-direction:column; gap:0.3rem;">
+                  <li><strong>Lubang, Tangga Turun &amp; Drop-off:</strong> Dua sensor yang menghadap depan dan samping tidak mendeteksi penurunan permukaan tanah, selokan, atau tangga turun.</li>
+                  <li><strong>Overhead Obstacles:</strong> Objek menggantung di atas tinggi kepala/dada di luar kerucut akustik ~15° dapat berada pada <em>blind spot</em>.</li>
+                  <li><strong>Objek Tipis, Miring &amp; Penyerap Suara:</strong> Tiang sangat tipis, permukaan bersudut tajam (memantulkan gelombang menjauh dari receiver), atau bahan tekstil tebal dapat mengurangi akurasi pantulan echo.</li>
+                  <li><strong>Objek Bergerak Cepat &amp; Interferensi (Crosstalk):</strong> Pembacaan dilakukan bergantian (Front lalu Side) untuk meminimalkan interferensi akustik antarsensor.</li>
+                </ul>
+              </div>
+
+              <div class="card-secondary">
+                <strong class="text-cyan">Peran Website Monitoring IoT:</strong>
+                <p class="mt-2">Website monitoring tidak meningkatkan kemampuan fisik sensor dalam mendeteksi objek dan bukan sistem keselamatan waktu-nyata bagi pemegang tongkat. Website berfungsi untuk <strong>observasi telemetry, diagnostik kesehatan komponen, dan evaluasi pemeliharaan perangkat</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================================================================== -->
+    <!-- APPLICATION FOOTER                                                 -->
+    <!-- ================================================================== -->
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <div>
+          <strong>SMART BLIND STICK</strong> — Proyek Mata Kuliah Piranti Cerdas | Program Studi Informatika, Fakultas Teknik, Universitas Muhammadiyah Malang
+        </div>
+        <div class="font-mono">
+          Target: ESP32 30P DOIT | Front HC-SR04 (GPIO 5/4) | Side HC-SR04 (GPIO 15/16) | Buzzer (17) | Haptic (18)
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modular Vanilla JavaScript (Works on both file:// and HTTP Live Server) -->
+  <script src="js/config.js"></script>
+  <script src="js/events/event-logger.js"></script>
+  <script src="js/state/store.js"></script>
+  <script src="js/simulator/feedback-engine.js"></script>
+  <script src="js/telemetry/telemetry-manager.js"></script>
+  <script src="js/simulator/stick-visualizer.js"></script>
+  <script src="js/components/firmware-sources.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

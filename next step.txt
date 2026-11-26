@@ -1,0 +1,5 @@
+Langkah lanjutan yang memerlukan perangkat fisik atau layanan eksternal dari pengguna:
+
+Perakitan Rangkaian Fisik: Merakit ESP32 30P DOIT, 2x HC-SR04, Buzzer, dan Motor Vibrasi pada breadboard/expansion board dengan memastikan pemasangan Voltage Divider 1kΩ / 2kΩ pada pin Echo (GPIO 4 & GPIO 16).
+Setup Proyek Supabase: Menjalankan skrip firmware/supabase_schema.sql pada SQL Editor Supabase, kemudian memasukkan Project URL dan Public Anon Key ke tab 3. Monitoring Perangkat serta firmware/config.h.
+Kalibrasi Lapangan: Menguji akurasi jarak fisik HC-SR04 terhadap objek nyata pada berbagai sudut dan permukaan.
